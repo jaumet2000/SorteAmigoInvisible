@@ -8,7 +8,7 @@
 <style>
 :root{
   --bg:#fbf6f0;--card:#ffffff;--text:#2a1f1a;--muted:#7a6a60;--line:#eadfd4;
-  --accent:#c8312b;--accent-text:#ffffff;--ok:#2f7d4f;--soft:#f6ebe0;
+  --accent:#c0272d;--accent-text:#ffffff;--ok:#2f7d4f;--soft:#f6ebe0;--green:#2a7d4f;--gold:#e8b931;
   box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
   color-scheme:light;
 }
@@ -57,20 +57,35 @@ a.wa{background:#25d366;color:#0b2a17;border-color:#25d366;font-weight:600}
 details{margin-top:10px;font-size:.9rem}
 summary{cursor:pointer;color:var(--muted)}
 [hidden]{display:none!important}
+main{position:relative;z-index:1}
+.card{border-top:4px solid var(--green)}
+.card.reveal{border-top-color:var(--accent)}
+h1{color:var(--accent)}
+.merry{font-weight:700;font-size:1.1rem;color:var(--accent);margin:14px 0 0}
+.snow{position:fixed;inset:0;z-index:0;pointer-events:none;--f:rgba(143,180,214,.85);background-image:radial-gradient(3px 3px at 20px 30px,var(--f),transparent),radial-gradient(2px 2px at 80px 120px,var(--f),transparent),radial-gradient(3px 3px at 150px 60px,var(--f),transparent),radial-gradient(2px 2px at 210px 180px,var(--f),transparent),radial-gradient(3px 3px at 260px 90px,var(--f),transparent);background-size:300px 220px;animation:fall 14s linear infinite}
+.snow::after{content:"";position:absolute;inset:0;background-image:radial-gradient(4px 4px at 50px 70px,var(--f),transparent),radial-gradient(3px 3px at 170px 200px,var(--f),transparent),radial-gradient(4px 4px at 300px 120px,var(--f),transparent),radial-gradient(3px 3px at 360px 290px,var(--f),transparent);background-size:420px 340px;animation:fall2 22s linear infinite}
+@keyframes fall{to{background-position:0 220px}}
+@keyframes fall2{to{background-position:0 340px}}
+.lights{position:relative;z-index:2;height:22px;background:radial-gradient(circle at 12px 14px,var(--accent) 5px,transparent 6px) 0 0/72px 22px,radial-gradient(circle at 36px 14px,var(--gold) 5px,transparent 6px) 0 0/72px 22px,radial-gradient(circle at 60px 14px,var(--green) 5px,transparent 6px) 0 0/72px 22px;animation:tw 2.6s ease-in-out infinite}
+.lights::before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:var(--muted);opacity:.5}
+@keyframes tw{50%{opacity:.6}}
+@media (prefers-reduced-motion: reduce){.snow,.snow::after,.lights{animation:none}}
 </style>
 </head>
 <body>
+<div class="snow" aria-hidden="true"></div>
+<div class="lights" aria-hidden="true"></div>
 <main>
 
 <!-- ORGANIZADOR -->
 <section id="setup">
-  <h1>🎁 Amigo invisible</h1>
+  <h1>🎄 Amigo invisible 🎄</h1>
   <p class="sub">Sortea en un momento y manda a cada persona su enlace personal por WhatsApp. Sin registros ni cuentas.</p>
 
   <div class="card">
     <h2>El evento</h2>
     <label for="ev">Nombre</label>
-    <input id="ev" value="Amigo invisible de la familia" maxlength="60">
+    <input id="ev" value="Amigo invisible de Navidad" maxlength="60">
     <div class="row2">
       <div><label for="bud">Presupuesto (opcional)</label><input id="bud" placeholder="Ej. 20 €" maxlength="20"></div>
       <div><label for="dat">Fecha de entrega (opcional)</label><input id="dat" placeholder="Ej. 25 de diciembre" maxlength="30"></div>
@@ -90,13 +105,13 @@ summary{cursor:pointer;color:var(--muted)}
     </details>
   </div>
 
-  <button id="go" class="primary" type="button">Sortear y crear enlaces</button>
+  <button id="go" class="primary" type="button">🎁 Sortear y crear enlaces</button>
   <p id="err" class="err" role="alert"></p>
 </section>
 
 <!-- ENLACES -->
 <section id="links" hidden>
-  <h1>✅ ¡Sorteo hecho!</h1>
+  <h1>🎅 ¡Sorteo hecho!</h1>
   <p class="sub">Envía a cada persona su enlace. Al abrirlo solo verá a quién le ha tocado a ella.</p>
   <div class="note">🔒 Aquí no aparece quién regala a quién, y el sorteo no se guarda en ningún sitio. Si sales de esta página tendrás que repetirlo, así que manda los enlaces ahora. Si tú también participas, abre solo el tuyo.</div>
   <div class="card" id="list"></div>
@@ -106,7 +121,7 @@ summary{cursor:pointer;color:var(--muted)}
 <!-- PARTICIPANTE -->
 <section id="reveal" hidden>
   <div class="card reveal">
-    <div class="gift">🎁</div>
+    <div class="gift">🎄🎁</div>
     <h1 id="hi"></h1>
     <p class="meta" id="evn"></p>
     <div id="pre">
@@ -118,6 +133,7 @@ summary{cursor:pointer;color:var(--muted)}
       <div class="who" id="who"></div>
       <p class="meta" id="info"></p>
       <p class="hint">🤫 ¡Es un secreto! No se lo cuentes a nadie.</p>
+      <p class="merry">⭐ ¡Feliz Navidad! ⭐</p>
     </div>
   </div>
 </section>
@@ -219,7 +235,7 @@ function runDraw() {
 
   people.forEach((p, i) => {
     const link = base + "#" + makeToken({ a: p.name, b: people[idx[i]].name, e: ev, m: bud, d: dat });
-    const msg = "¡Hola " + p.name + "! 🎁 Ya está hecho el sorteo de «" + ev + "». Abre tu enlace personal para descubrir a quién le regalas (¡es secreto!): " + link;
+    const msg = "¡Hola " + p.name + "! 🎄🎁 Ya está hecho el sorteo de «" + ev + "». Abre tu enlace personal para descubrir a quién le regalas (¡es secreto!): " + link;
     const row = document.createElement("div"); row.className = "link";
     const nm = document.createElement("b"); nm.textContent = p.name;
     const inp = document.createElement("input"); inp.readOnly = true; inp.value = link; inp.setAttribute("aria-label", "Enlace de " + p.name);
