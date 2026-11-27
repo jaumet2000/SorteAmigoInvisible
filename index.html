@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Amigo invisible</title>
+<style>
+:root{
+  --bg:#fbf6f0;--card:#ffffff;--text:#2a1f1a;--muted:#7a6a60;--line:#eadfd4;
+  --accent:#c8312b;--accent-text:#ffffff;--ok:#2f7d4f;--soft:#f6ebe0;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#17120f;--card:#221b17;--text:#f4ebe3;--muted:#b3a196;--line:#3a2f28;
+    --accent:#ef5a52;--accent-text:#1a0e0d;--ok:#6fcf97;--soft:#2c231d;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#17120f;--card:#221b17;--text:#f4ebe3;--muted:#b3a196;--line:#3a2f28;
+  --accent:#ef5a52;--accent-text:#1a0e0d;--ok:#6fcf97;--soft:#2c231d;color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.7rem;margin:8px 0 4px;line-height:1.2}
+h2{font-size:1.1rem;margin:0 0 10px}
+p.sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 4px}
+input{width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:8px;align-items:center}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hdr{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;font-size:.8rem;color:var(--muted);margin-bottom:4px}
+button,a.btn{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--text);padding:9px 14px;text-decoration:none;display:inline-block;text-align:center}
+button.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent);font-weight:600;padding:12px 18px;width:100%}
+button.x{padding:8px 11px;color:var(--muted)}
+a.wa{background:#25d366;color:#0b2a17;border-color:#25d366;font-weight:600}
+.err{color:var(--accent);min-height:1.4em;margin:8px 0 0;font-size:.92rem}
+.hint{font-size:.85rem;color:var(--muted);margin:8px 0 0}
+.link{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.link:first-of-type{border-top:0}
+.link b{font-size:1.05rem}
+.link .acts{display:flex;gap:8px;flex-wrap:wrap}
+.link input{font-size:.8rem;color:var(--muted);text-overflow:ellipsis}
+.note{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:.9rem;margin-bottom:16px}
+.reveal{text-align:center;padding:28px 16px}
+.reveal .gift{font-size:3.5rem;line-height:1}
+.reveal .who{font-size:2.2rem;font-weight:800;color:var(--accent);margin:12px 0;word-break:break-word;animation:pop .6s ease both}
+.reveal .meta{color:var(--muted);margin:4px 0}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.reveal .who{animation:none}}
+details{margin-top:10px;font-size:.9rem}
+summary{cursor:pointer;color:var(--muted)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+
+<!-- ORGANIZADOR -->
+<section id="setup">
+  <h1>🎁 Amigo invisible</h1>
+  <p class="sub">Sortea en un momento y manda a cada persona su enlace personal por WhatsApp. Sin registros ni cuentas.</p>
+
+  <div class="card">
+    <h2>El evento</h2>
+    <label for="ev">Nombre</label>
+    <input id="ev" value="Amigo invisible de la familia" maxlength="60">
+    <div class="row2">
+      <div><label for="bud">Presupuesto (opcional)</label><input id="bud" placeholder="Ej. 20 €" maxlength="20"></div>
+      <div><label for="dat">Fecha de entrega (opcional)</label><input id="dat" placeholder="Ej. 25 de diciembre" maxlength="30"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Participantes</h2>
+    <div class="hdr"><span>Nombre</span><span>Pareja / grupo (opcional)</span><span></span></div>
+    <div id="rows"></div>
+    <button id="add" type="button">+ Añadir persona</button>
+    <p class="hint">Quienes tengan escrito lo mismo en «Pareja / grupo» (por ejemplo, «Pepe y Ana») no se tocarán entre sí.</p>
+    <details>
+      <summary>Ajustes avanzados</summary>
+      <label for="base">Enlace de esta página (los enlaces personales se crean a partir de él)</label>
+      <input id="base" inputmode="url">
+    </details>
+  </div>
+
+  <button id="go" class="primary" type="button">Sortear y crear enlaces</button>
+  <p id="err" class="err" role="alert"></p>
+</section>
+
+<!-- ENLACES -->
+<section id="links" hidden>
+  <h1>✅ ¡Sorteo hecho!</h1>
+  <p class="sub">Envía a cada persona su enlace. Al abrirlo solo verá a quién le ha tocado a ella.</p>
+  <div class="note">🔒 Aquí no aparece quién regala a quién, y el sorteo no se guarda en ningún sitio. Si sales de esta página tendrás que repetirlo, así que manda los enlaces ahora. Si tú también participas, abre solo el tuyo.</div>
+  <div class="card" id="list"></div>
+  <button id="again" type="button">Hacer otro sorteo</button>
+</section>
+
+<!-- PARTICIPANTE -->
+<section id="reveal" hidden>
+  <div class="card reveal">
+    <div class="gift">🎁</div>
+    <h1 id="hi"></h1>
+    <p class="meta" id="evn"></p>
+    <div id="pre">
+      <p>Tu amigo invisible está esperando…</p>
+      <button id="show" class="primary" type="button">Toca para descubrirlo</button>
+    </div>
+    <div id="post" hidden>
+      <p class="meta">Te ha tocado regalar a</p>
+      <div class="who" id="who"></div>
+      <p class="meta" id="info"></p>
+      <p class="hint">🤫 ¡Es un secreto! No se lo cuentes a nadie.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ERROR -->
+<section id="bad" hidden>
+  <div class="card reveal">
+    <div class="gift">🤔</div>
+    <h1>Enlace no válido</h1>
+    <p class="meta">Este enlace parece incompleto o estropeado. Pídele a quien organiza el sorteo que te lo vuelva a enviar.</p>
+  </div>
+</section>
+
+</main>
+<script>
+const BASE = "";
+const $ = s => document.querySelector(s);
+const enc = new TextEncoder(), dec = new TextDecoder();
+const hex = u => Array.from(u, b => b.toString(16).padStart(2, "0")).join("");
+
+// Token opaco: bytes aleatorios + (datos XOR bytes). Solo contiene el par de esa persona.
+function makeToken(o) {
+  const d = enc.encode(JSON.stringify(o));
+  const pad = crypto.getRandomValues(new Uint8Array(d.length));
+  return hex(pad) + hex(d.map((b, i) => b ^ pad[i]));
+}
+function readToken(t) {
+  try {
+    if (!/^([0-9a-f]{4})+$/.test(t)) return null;
+    const u = new Uint8Array(t.match(/../g).map(h => parseInt(h, 16)));
+    const n = u.length / 2, d = new Uint8Array(n);
+    for (let i = 0; i < n; i++) d[i] = u[i] ^ u[n + i];
+    const o = JSON.parse(dec.decode(d));
+    return (typeof o.a === "string" && typeof o.b === "string") ? o : null;
+  } catch (e) { return null; }
+}
+
+function show(id) {
+  ["setup", "links", "reveal", "bad"].forEach(s => $("#" + s).hidden = s !== id);
+  window.scrollTo(0, 0);
+}
+
+/* ---------- Organizador ---------- */
+let rows = [{ n: "", g: "" }, { n: "", g: "" }, { n: "", g: "" }, { n: "", g: "" }];
+
+function renderRows() {
+  const box = $("#rows");
+  box.textContent = "";
+  rows.forEach((r, i) => {
+    const w = document.createElement("div"); w.className = "row";
+    const a = document.createElement("input");
+    a.placeholder = "Nombre"; a.maxLength = 30; a.value = r.n; a.setAttribute("aria-label", "Nombre " + (i + 1));
+    a.oninput = () => r.n = a.value;
+    const b = document.createElement("input");
+    b.placeholder = "Opcional"; b.maxLength = 30; b.value = r.g; b.setAttribute("aria-label", "Pareja o grupo " + (i + 1));
+    b.oninput = () => r.g = b.value;
+    const x = document.createElement("button");
+    x.type = "button"; x.className = "x"; x.textContent = "✕"; x.setAttribute("aria-label", "Quitar");
+    x.onclick = () => { if (rows.length > 3) { rows.splice(i, 1); renderRows(); } };
+    w.append(a, b, x); box.append(w);
+  });
+}
+
+function shuffleDraw(p) {
+  const n = p.length;
+  for (let t = 0; t < 3000; t++) {
+    const idx = [...Array(n).keys()];
+    for (let i = n - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [idx[i], idx[j]] = [idx[j], idx[i]];
+    }
+    if (idx.every((k, i) => k !== i && !(p[i].g && p[i].g === p[k].g))) return idx;
+  }
+  return null;
+}
+
+function cleanBase(s) { return (s || "").trim().split("#")[0]; }
+
+function copy(text, input, btn) {
+  const done = () => { const o = btn.textContent; btn.textContent = "¡Copiado!"; setTimeout(() => btn.textContent = o, 1500); };
+  const fallback = () => { input.select(); try { document.execCommand("copy"); done(); } catch (e) { btn.textContent = "Copia a mano"; } };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+  else fallback();
+}
+
+function runDraw() {
+  const err = $("#err"); err.textContent = "";
+  const people = rows.map(r => ({ name: r.n.trim(), g: r.g.trim().toLowerCase() })).filter(r => r.name);
+  if (people.length < 3) { err.textContent = "Hacen falta al menos 3 participantes con nombre."; return; }
+  const names = people.map(p => p.name.toLowerCase());
+  if (new Set(names).size !== names.length) { err.textContent = "Hay nombres repetidos. Añade un apellido o inicial para distinguirlos."; return; }
+  const idx = shuffleDraw(people);
+  if (!idx) { err.textContent = "Con esas restricciones de parejas no es posible sortear. Revisa los grupos."; return; }
+
+  const base = cleanBase($("#base").value) || cleanBase(location.href);
+  const ev = $("#ev").value.trim() || "Amigo invisible";
+  const bud = $("#bud").value.trim(), dat = $("#dat").value.trim();
+  const list = $("#list"); list.textContent = "";
+
+  people.forEach((p, i) => {
+    const link = base + "#" + makeToken({ a: p.name, b: people[idx[i]].name, e: ev, m: bud, d: dat });
+    const msg = "¡Hola " + p.name + "! 🎁 Ya está hecho el sorteo de «" + ev + "». Abre tu enlace personal para descubrir a quién le regalas (¡es secreto!): " + link;
+    const row = document.createElement("div"); row.className = "link";
+    const nm = document.createElement("b"); nm.textContent = p.name;
+    const inp = document.createElement("input"); inp.readOnly = true; inp.value = link; inp.setAttribute("aria-label", "Enlace de " + p.name);
+    inp.onfocus = () => inp.select();
+    const acts = document.createElement("div"); acts.className = "acts";
+    const c = document.createElement("button"); c.type = "button"; c.textContent = "Copiar enlace";
+    c.onclick = () => copy(link, inp, c);
+    const w = document.createElement("a"); w.className = "btn wa"; w.textContent = "Enviar por WhatsApp";
+    w.href = "https://wa.me/?text=" + encodeURIComponent(msg); w.target = "_blank"; w.rel = "noopener";
+    acts.append(w, c); row.append(nm, inp, acts); list.append(row);
+  });
+  show("links");
+}
+
+/* ---------- Participante ---------- */
+function showReveal(o) {
+  $("#hi").textContent = "Hola, " + o.a + " 👋";
+  $("#evn").textContent = o.e || "";
+  $("#who").textContent = o.b;
+  const info = [];
+  if (o.m) info.push("Presupuesto: " + o.m);
+  if (o.d) info.push("Entrega: " + o.d);
+  $("#info").textContent = info.join(" · ");
+  $("#pre").hidden = false; $("#post").hidden = true;
+  show("reveal");
+}
+
+function route() {
+  const t = location.hash.slice(1);
+  if (!t) { show("setup"); return; }
+  const o = readToken(t);
+  if (o) showReveal(o); else show("bad");
+}
+
+$("#add").onclick = () => { rows.push({ n: "", g: "" }); renderRows(); };
+$("#go").onclick = runDraw;
+$("#again").onclick = () => { $("#list").textContent = ""; show("setup"); };
+$("#show").onclick = () => { $("#pre").hidden = true; $("#post").hidden = false; };
+window.addEventListener("hashchange", route);
+
+$("#base").value = BASE || cleanBase(location.href);
+renderRows();
+route();
+</script>
+</body>
+</html>
